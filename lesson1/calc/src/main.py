@@ -1,3 +1,4 @@
+import math
 from dataclasses import field
 
 import flet as ft
@@ -24,6 +25,12 @@ class ActionButton(CalcButton):
 class ExtraActionButton(CalcButton):
     bgcolor: ft.Colors = ft.Colors.BLUE_GREY_100
     color: ft.Colors = ft.Colors.BLACK
+    
+    
+@ft.control
+class ScientificButton(CalcButton):
+    bgcolor: ft.Colors = ft.Colors.BLUE_GREY_700
+    color: ft.Colors = ft.Colors.WHITE
 
 
 @ft.control
@@ -31,7 +38,7 @@ class CalcApp(ft.Container):
     def __init__(self):
         super().__init__()
         self.reset()
-        self.width = 350
+        self.width = 450
         self.bgcolor = ft.Colors.BLACK
         self.border_radius = ft.BorderRadius.all(20)
         self.padding = 20
@@ -41,6 +48,7 @@ class CalcApp(ft.Container):
                     ft.Row(controls=[self.result], alignment=ft.MainAxisAlignment.END),
                     ft.Row(
                         controls=[
+                            ScientificButton(content="sin", on_click=self.button_clicked),
                             ExtraActionButton(content="AC", on_click=self.button_clicked),
                             ExtraActionButton(content="+/-", on_click=self.button_clicked),
                             ExtraActionButton(content="%", on_click=self.button_clicked ),
@@ -49,6 +57,7 @@ class CalcApp(ft.Container):
                     ),
                     ft.Row(
                         controls=[
+                            ScientificButton(content="cos", on_click=self.button_clicked),
                             DigitButton(content="7", on_click=self.button_clicked),
                             DigitButton(content="8", on_click=self.button_clicked),
                             DigitButton(content="9", on_click=self.button_clicked),
@@ -57,6 +66,7 @@ class CalcApp(ft.Container):
                     ),
                     ft.Row(
                         controls=[
+                            ScientificButton(content="tan", on_click=self.button_clicked),
                             DigitButton(content="4", on_click=self.button_clicked),
                             DigitButton(content="5", on_click=self.button_clicked),
                             DigitButton(content="6", on_click=self.button_clicked),
@@ -65,6 +75,7 @@ class CalcApp(ft.Container):
                     ),
                     ft.Row(
                         controls=[
+                            ScientificButton(content="ln", on_click=self.button_clicked),
                             DigitButton(content="1", on_click=self.button_clicked),
                             DigitButton(content="2", on_click=self.button_clicked),
                             DigitButton(content="3", on_click=self.button_clicked),
@@ -73,6 +84,7 @@ class CalcApp(ft.Container):
                     ),
                     ft.Row(
                         controls=[
+                            ScientificButton(content="exp", on_click=self.button_clicked),
                             DigitButton(content="0", expand=2, on_click=self.button_clicked),
                             DigitButton(content=".", on_click=self.button_clicked),
                             ActionButton(content="=", on_click=self.button_clicked),
@@ -126,6 +138,10 @@ class CalcApp(ft.Container):
                     self.format_number(abs(float(self.result.value)))
                 )
                 
+        elif data in ("sin", "cos", "tan", "ln", "exp"):
+            self.result.value = self.scientific(data, float(self.result.value))
+            self.new_operand = True
+                
         self.update()
     
 
@@ -147,6 +163,25 @@ class CalcApp(ft.Container):
                 return "Error"
             else:
                 return self.format_number(operand1 / operand2)
+            
+    def scientific(self, func, x):
+        try:
+            if func == "sin":
+                result = math.sin(math.radians(x))
+            elif func == "cos":
+                result = math.cos(math.radians(x))
+            elif func == "tan":
+                if abs(math.cos(math.radians(x))) < 1e-12:
+                    return "Error"
+                result = math.tan(math.radians(x))
+            elif func == "ln":
+                result = math.log(x)
+            elif func == "exp":
+                result = math.exp(x)
+        except (ValueError, OverflowError):
+            return "Error"
+        return self.format_number(round(result, 10))
+
 
     def reset(self):
         self.operator = "+"
